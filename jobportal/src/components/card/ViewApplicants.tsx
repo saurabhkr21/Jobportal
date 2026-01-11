@@ -5,7 +5,7 @@ import { DeleteIcon, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Application, CompanyWithDetails, Job } from "@/lib/type";
 
-export default function ViewApplicants({ job }: { job: CompanyWithDetails }) {
+export default function ViewApplicants({ job }: { job: Job | CompanyWithDetails | any }) {
   const { userData } = useUserContext();
   const [applicants, setApplicants] = useState<Application[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -15,16 +15,25 @@ export default function ViewApplicants({ job }: { job: CompanyWithDetails }) {
     async function getApplicants() {
       setIsLoading(true);
       try {
+        console.log("Fetching applicants for Job ID:", job.id);
         const res = await fetch("/api/applicants/" + job.id);
+        console.log("Fetch Status:", res.status);
+
+        if (!res.ok) {
+          console.error("Fetch failed with status:", res.status);
+          setApplicants([]);
+          return;
+        }
+
         const data = await res.json();
-        console.log("Applicants data:", data);
+        console.log("Applicants API Response:", data);
         if (data.success) {
           setApplicants(data.data);
         } else {
           setApplicants([]);
         }
       } catch (err) {
-        console.error("Failed to fetch applicants", err);
+        console.error("Failed to fetch applicants error:", err);
         setApplicants([]);
       } finally {
         setIsLoading(false);
@@ -49,7 +58,7 @@ export default function ViewApplicants({ job }: { job: CompanyWithDetails }) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 dark:bg-opacity-80"
+          className="fixed inset-0 z-150 flex items-center mt-72 justify-center bg-opacity-60 dark:bg-opacity-80"
           onClick={() => setOpen(false)}
         >
           <div
@@ -88,7 +97,29 @@ export default function ViewApplicants({ job }: { job: CompanyWithDetails }) {
                         <strong>Applicant ID:</strong> {app.id}
                       </p>
                       <button
-                        onClick={() => console.log("Delete applicant", app.id)}
+                        onClick={async () => {
+                          const confirm = window.confirm(
+                            "Are you sure you want to delete this applicant?"
+                          );
+                          if (!confirm) return;
+
+                          try {
+                            const res = await fetch(`/api/application/${app.id}`, {
+                              method: "DELETE",
+                            });
+                            const data = await res.json();
+                            if (data.success) {
+                              setApplicants((prev) =>
+                                prev.filter((item) => item.id !== app.id)
+                              );
+                            } else {
+                              alert(data.message || "Failed to delete applicant");
+                            }
+                          } catch (error) {
+                            console.error("Error deleting applicant:", error);
+                            alert("Something went wrong. Please try again.");
+                          }
+                        }}
                         className=" hover:text-red-700"
                       >
                         <Trash className="h-4 w-4" />
@@ -101,13 +132,25 @@ export default function ViewApplicants({ job }: { job: CompanyWithDetails }) {
                       <strong>Status:</strong>{" "}
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${app.status === "APPLIED"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-green-100 text-green-800"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-green-100 text-green-800"
                           }`}
                       >
                         {app.status}
                       </span>
                     </p>
+                    {app.resumeUrl && (
+                      <p className="text-sm mt-1">
+                        <a
+                          href={app.resumeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline flex items-center gap-1"
+                        >
+                          View Resume
+                        </a>
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

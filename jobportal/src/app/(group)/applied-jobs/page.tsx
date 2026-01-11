@@ -2,6 +2,7 @@ import ApplyDeleteBtn from "@/components/Button/ApplyDeleteBtn";
 import JobCard from "@/components/JobCard";
 import { getUserFromCookies } from "@/helper";
 import prismaClient from "@/services/prisma";
+import Link from "next/link";
 
 export default async function page() {
   const user = await getUserFromCookies();

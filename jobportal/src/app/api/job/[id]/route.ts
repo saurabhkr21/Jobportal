@@ -1,7 +1,4 @@
-import data from "@/components/JobFetcher";
-import { getUserFromCookies } from "@/helper";
 import prismaClient from "@/services/prisma";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -37,13 +34,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const jobId = params.id;
+    const { id } = await params;
     const res = await prismaClient.job.delete({
       where: {
-        id: jobId,
+        id: id,
       },
     });
     return NextResponse.json({
@@ -61,23 +58,28 @@ export async function DELETE(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const jobId = params.id;
+  const { id } = await params;
   const body = await req.json();
+
+  console.log("Updating job with ID:", id);
+  console.log("Update payload:", JSON.stringify(body, null, 2));
 
   try {
     const res = await prismaClient.job.update({
       where: {
-        id: jobId,
+        id: id,
       },
       data: body,
     });
+    console.log("Job update result:", res);
     return NextResponse.json({
       success: true,
       message: "Job updated successfully",
     });
   } catch (err: any) {
+    console.error("Error updating job:", err);
     return NextResponse.json({
       message: err.message,
     });

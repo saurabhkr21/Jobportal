@@ -34,6 +34,7 @@ export type Application = {
   company: CompanyWithDetails;
   job: Job;
   status: "APPLIED" | "INTERVIEW" | "OFFER" | "REJECTED";
+  resumeUrl?: string | null;
 };
 
 export type ReviewWithDetails = {
@@ -76,9 +77,9 @@ export type Job = {
 
 export type EditJob = {
   id: string;
-  job_title: string ;
-  job_type: string ;
-  job_description: string ;
+  job_title: string;
+  job_type: string;
+  job_description: string;
   job_salary: number | string;
   employment_type: string;
   job_location: string;
@@ -86,7 +87,7 @@ export type EditJob = {
   employer_logo: string;
   company?: {
     id?: string;
-    name?: string ;
-    image_url?: string ;
+    name?: string;
+    image_url?: string;
   };
 };

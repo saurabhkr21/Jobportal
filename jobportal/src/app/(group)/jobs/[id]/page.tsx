@@ -13,9 +13,7 @@ export default async function JobDetailPage({
   const { id } = await params;
   const baseUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/^['"]+|['";]+$/g, "");
   const res = await fetch(`${baseUrl}/api/job/` + id);
-  console.log("Fetching job details for ID:", id);
   const data = await res.json();
-  console.log("Job details data:", data);
 
   if (!data?.success) {
     notFound();

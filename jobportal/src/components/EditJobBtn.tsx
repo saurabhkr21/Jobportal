@@ -28,6 +28,8 @@ export default function EditJobBtn({ job }: { job: EditJob }) {
       job_salary: parsedSalary,
       employment_type,
       job_location,
+      employer_name: employerName,
+      employer_logo: employerLogoUrl,
     };
 
     try {

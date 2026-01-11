@@ -24,7 +24,8 @@ export default function UserContextProvider({
       if (data.success) {
         setUserData(data.data);
       } else {
-        console.error("Failed to fetch user data");
+        // User not logged in or session expired
+        setUserData(null);
       }
     }
     getData();

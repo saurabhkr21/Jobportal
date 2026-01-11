@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import SaveJob from "./SaveJob";
+import ViewApplicants from "./card/ViewApplicants";
+import { useUserContext } from "@/contexts/UserContextProvider";
 
 export default function JobCard({ item }: { item: Job }) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = useState(false);
+  const { userData } = useUserContext();
 
   function handleDetailClick() {
     if (!item?.id || isNavigating) return;
@@ -112,6 +115,9 @@ export default function JobCard({ item }: { item: Job }) {
               key={item.id}
               item={item}
             />
+            {userData?.company?.id === item.company.id && (
+              <ViewApplicants job={item} />
+            )}
           </div>
           <Link
             href={"/company/" + item.company.id}
